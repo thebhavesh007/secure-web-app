@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SecureApp{% endblock %}
+
+{% block extra_css %}
+<style>
+.dash-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+.dash-greeting h1 { font-size: 1.7rem; font-weight: 800; }
+.dash-greeting p { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-top: 0.3rem; }
+
+.jwt-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 2rem;
+}
+.jwt-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.jwt-token {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    word-break: break-all;
+    line-height: 1.5;
+    cursor: pointer;
+}
+.jwt-hint {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+    opacity: 0.7;
+}
+
+.notes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.2rem;
+}
+.notes-header h2 { font-size: 1.1rem; font-weight: 700; }
+
+.notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+}
+.note-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    transition: border-color 0.2s;
+}
+.note-card:hover { border-color: var(--accent); }
+.note-title { font-weight: 700; font-size: 0.95rem; }
+.note-content {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.6;
+    flex: 1;
+}
+.note-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+}
+.note-date {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+}
+.empty-state .icon { font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.4; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-header">
+    <div class="dash-greeting">
+        <h1>Hello, {{ user.username }} 👋</h1>
+        <p>Logged in securely · Session expires in 1 hour · JWT active</p>
+    </div>
+    <a href="{{ url_for('new_note') }}" class="btn btn-primary" style="width:auto">
+        <i class="fas fa-plus"></i> New Note
+    </a>
+</div>
+
+{% if session.get('jwt_token') %}
+<div class="jwt-box">
+    <div class="jwt-label"><i class="fas fa-key"></i> Your JWT Token (for API access)</div>
+    <div class="jwt-token">{{ session.get('jwt_token') }}</div>
+    <div class="jwt-hint">Use this as: Authorization: Bearer &lt;token&gt; when calling GET /api/notes</div>
+</div>
+{% endif %}
+
+<div class="notes-header">
+    <h2>Your Notes <span class="tag tag-cyan">{{ notes|length }}</span></h2>
+</div>
+
+{% if notes %}
+    <div class="notes-grid">
+        {% for note in notes %}
+        <div class="note-card">
+            <div class="note-title">{{ note.title }}</div>
+            <div class="note-content">{{ note.content|safe }}</div>
+            <div class="note-footer">
+                <span class="note-date">{{ note.created_at.strftime('%b %d, %Y') }}</span>
+                <form method="POST" action="{{ url_for('delete_note', note_id=note.id) }}" style="display:inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger"
+                        onclick="return confirm('Delete this note?')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="icon">📝</div>
+        No notes yet. Create your first one!
+    </div>
+{% endif %}
+{% endblock %}

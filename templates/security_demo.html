@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Security Demo — SecureApp{% endblock %}
+
+{% block extra_css %}
+<style>
+.demo-intro { max-width: 680px; margin-bottom: 3rem; }
+.demo-intro h1 { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+.demo-intro p { font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+
+.features-list { display: grid; gap: 1.2rem; }
+.feat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem 1.5rem;
+    align-items: start;
+    transition: border-color 0.2s;
+}
+.feat:hover { border-color: var(--accent); }
+.feat-icon {
+    font-size: 1.6rem;
+    padding-top: 0.1rem;
+}
+.feat-title {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.3rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.feat-desc {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 0.75rem;
+}
+.feat-code {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.6rem 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: #94a3b8;
+    overflow-x: auto;
+    white-space: pre;
+}
+.feat-test {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--yellow);
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="demo-intro">
+    <div class="tag tag-green" style="margin-bottom: 1rem">
+        <i class="fas fa-shield-halved"></i> Security Showcase
+    </div>
+    <h1>Security Features</h1>
+    <p>Every feature below maps to an OWASP Top 10 category and is actively enforced in this application. Explore the code snippets and try the tests yourself.</p>
+</div>
+
+<div class="features-list">
+
+    <div class="feat">
+        <div class="feat-icon">🔐</div>
+        <div>
+            <div class="feat-title">bcrypt Password Hashing <span class="tag tag-cyan">A02</span></div>
+            <div class="feat-desc">Passwords are hashed using bcrypt before storage. Even if the database is breached, plaintext passwords cannot be recovered. The work factor makes brute-force infeasible.</div>
+            <div class="feat-code">user.password_hash = bcrypt.generate_password_hash(password).decode('utf-8')
+bcrypt.check_password_hash(user.password_hash, form.password.data)</div>
+        </div>
+    </div>
+
+    <div class="feat">
+        <div class="feat-icon">🪙</div>
+        <div>
+            <div class="feat-title">JWT Token Auth <span class="tag tag-cyan">API Security</span></div>
+            <div class="feat-desc">After login, a signed JWT is issued with a 1-hour expiry. The <code>/api/notes</code> endpoint requires a valid Bearer token — no session cookie needed.</div>
+            <div class="feat-code">payload = {'user_id': user.id, 'exp': utcnow() + timedelta(hours=1)}
+token = jwt.encode(payload, JWT_SECRET, algorithm='HS256')</div>
+            <div class="feat-test"><i class="fas fa-flask"></i> Test: GET /api/notes with Authorization: Bearer &lt;token&gt;</div>
+        </div>
+    </div>
+
+    <div class="feat">
+        <div class="feat-icon">🛡️</div>
+        <div>
+            <div class="feat-title">SQL Injection Prevention <span class="tag tag-cyan">A03</span></div>
+            <div class="feat-desc">All database queries are issued through SQLAlchemy ORM which automatically parameterizes inputs. Classic payloads like <code>' OR 1=1 --</code> are safely rejected.</div>
+            <div class="feat-code">user = User.query.filter_by(username=form.username.data).first()
+# Parameterized automatically — no raw SQL concatenation</div>
+            <div class="feat-test"><i class="fas fa-flask"></i> Test: Enter <code>' OR 1=1 --</code> in the login username field</div>
+        </div>
+    </div>
+
+    <div class="feat">
+        <div class="feat-icon">🧹</div>
+        <div>
+            <div class="feat-title">XSS Prevention (Bleach + Jinja2) <span class="tag tag-cyan">A03</span></div>
+            <div class="feat-desc">User note content is sanitized with Bleach — only safe tags like &lt;b&gt;, &lt;em&gt; are allowed. Jinja2 auto-escaping prevents injected scripts from rendering.</div>
+            <div class="feat-code">clean_content = bleach.clean(content, tags=['b','i','em','p'], strip=True)</div>
+            <div class="feat-test"><i class="fas fa-flask"></i> Test: Create a note with <code>&lt;script&gt;alert('xss')&lt;/script&gt;</code></div>
+        </div>
+    </div>
+
+    <div class="feat">
+        <div class="feat-icon">🔒</div>
+        <div>
+            <div class="feat-title">CSRF Protection <span class="tag tag-cyan">A01</span></div>
+            <div class="feat-desc">Flask-WTF injects hidden CSRF tokens into every form. POST requests without a valid token are rejected with HTTP 400 — preventing cross-site request forgery.</div>
+            <div class="feat-code">{{ '{{ form.hidden_tag() }}' }}  {# Renders hidden CSRF token input #}</div>
+            <div class="feat-test"><i class="fas fa-flask"></i> Test: Submit a form without the CSRF token — expect HTTP 400</div>
+        </div>
+    </div>
+
+    <div class="feat">
+        <div class="feat-icon">🚦</div>
+        <div>
+            <div class="feat-title">Rate Limiting <span class="tag tag-cyan">A04</span></div>
+            <div class="feat-desc">Flask-Limiter enforces a 10 attempts/minute cap on the login endpoint. Exceeding this returns HTTP 429 — blocking automated credential stuffing and brute force.</div>
+            <div class="feat-code">@app.route('/login')
+@limiter.limit("10 per minute")</div>
+            <div class="feat-test"><i class="fas fa-flask"></i> Test: Submit the login form 11+ times in a minute</div>
+        </div>
+    </div>
+
+    <div class="feat">
+        <div class="feat-icon">📋</div>
+        <div>
+            <div class="feat-title">Secure HTTP Headers <span class="tag tag-cyan">A05</span></div>
+            <div class="feat-desc">Every response includes headers to prevent clickjacking, MIME sniffing, and inline script injection. CSP restricts resource origins to self.</div>
+            <div class="feat-code">X-Frame-Options: DENY
+Content-Security-Policy: default-src 'self'; ...
+X-Content-Type-Options: nosniff
+Strict-Transport-Security: max-age=31536000</div>
+            <div class="feat-test"><i class="fas fa-flask"></i> Test: Inspect response headers in browser DevTools → Network tab</div>
+        </div>
+    </div>
+
+    <div class="feat">
+        <div class="feat-icon">🍪</div>
+        <div>
+            <div class="feat-title">Secure Session Cookies <span class="tag tag-cyan">A07</span></div>
+            <div class="feat-desc">Session cookies are set with HttpOnly (no JS access) and SameSite=Lax flags. Sessions expire after 1 hour of inactivity.</div>
+            <div class="feat-code">SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+PERMANENT_SESSION_LIFETIME = timedelta(hours=1)</div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

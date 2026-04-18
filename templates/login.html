@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Login — SecureApp{% endblock %}
+
+{% block extra_css %}
+<style>
+.auth-wrap { max-width: 440px; margin: 2rem auto; }
+.auth-header { margin-bottom: 2rem; }
+.auth-header h1 { font-size: 1.8rem; font-weight: 800; }
+.auth-header p { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); margin-top: 0.4rem; }
+.auth-footer {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 1.5rem;
+}
+.auth-footer a { color: var(--accent); text-decoration: none; }
+.security-note {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(0,229,255,0.06);
+    border: 1px solid rgba(0,229,255,0.15);
+    border-radius: 8px;
+    padding: 0.6rem 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-header">
+        <div class="tag tag-cyan" style="margin-bottom: 1rem">
+            <i class="fas fa-lock"></i> Secure Login
+        </div>
+        <h1>Welcome Back</h1>
+        <p>Rate limited to 10 attempts/minute to prevent brute force.</p>
+    </div>
+
+    <div class="security-note">
+        <i class="fas fa-shield-halved"></i>
+        Errors are intentionally generic — we won't reveal if a username exists.
+    </div>
+
+    <div class="card">
+        <form method="POST" action="{{ url_for('login') }}">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.username.label }}
+                {{ form.username(placeholder="Your username", autofocus=true) }}
+                {% for error in form.username.errors %}
+                    <p class="field-error"><i class="fas fa-circle-exclamation"></i> {{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.password.label }}
+                {{ form.password(placeholder="Your password") }}
+                {% for error in form.password.errors %}
+                    <p class="field-error"><i class="fas fa-circle-exclamation"></i> {{ error }}</p>
+                {% endfor %}
+            </div>
+
+            {{ form.submit(class="btn btn-primary") }}
+        </form>
+    </div>
+
+    <p class="auth-footer">
+        Don't have an account? <a href="{{ url_for('register') }}">Register →</a>
+    </p>
+</div>
+{% endblock %}

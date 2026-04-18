@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}SecureApp — OWASP Top 10 Demo{% endblock %}
+
+{% block extra_css %}
+<style>
+.hero {
+    text-align: center;
+    padding: 5rem 1rem 4rem;
+}
+.hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 1.2rem;
+}
+.hero h1 {
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 1.2rem;
+    background: linear-gradient(135deg, #e2e8f0 40%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.hero p {
+    font-family: var(--font-mono);
+    color: var(--muted);
+    font-size: 0.95rem;
+    max-width: 520px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.7;
+}
+.hero-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.hero-actions .btn { min-width: 160px; justify-content: center; font-size: 0.9rem; padding: 0.8rem 1.8rem; }
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.2rem;
+    margin-top: 4rem;
+}
+.feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: border-color 0.2s, transform 0.2s;
+}
+.feature-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+.feature-icon {
+    font-size: 1.4rem;
+    margin-bottom: 0.75rem;
+}
+.feature-card h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+}
+.feature-card p {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.6;
+}
+.owasp-badge {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--accent);
+    margin-top: 0.6rem;
+    opacity: 0.7;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <p class="hero-eyebrow">Cybersecurity Internship Project</p>
+    <h1>Security Done Right</h1>
+    <p>A Flask web application demonstrating real-world implementation of OWASP Top 10 defenses — from bcrypt hashing to JWT auth to CSP headers.</p>
+    <div class="hero-actions">
+        <a href="{{ url_for('register') }}" class="btn btn-primary"><i class="fas fa-user-plus"></i> Get Started</a>
+        <a href="{{ url_for('security_demo') }}" class="btn btn-ghost"><i class="fas fa-flask"></i> View Security Demo</a>
+    </div>
+</section>
+
+<div class="features-grid">
+    <div class="feature-card">
+        <div class="feature-icon">🔐</div>
+        <h3>bcrypt Password Hashing</h3>
+        <p>Passwords are never stored as plaintext. Every password is hashed with bcrypt's adaptive work factor.</p>
+        <div class="owasp-badge">OWASP A02 — Cryptographic Failures</div>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🪙</div>
+        <h3>JWT Authentication</h3>
+        <p>Stateless API access via signed JWT tokens with expiry — protecting API endpoints without server-side sessions.</p>
+        <div class="owasp-badge">Secure API Access</div>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🛡️</div>
+        <h3>SQL Injection Prevention</h3>
+        <p>All database queries use SQLAlchemy ORM — parameterized by design, immune to classic injection attacks.</p>
+        <div class="owasp-badge">OWASP A03 — Injection</div>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🧹</div>
+        <h3>XSS Prevention</h3>
+        <p>User content is sanitized with Bleach and Jinja2 auto-escaping prevents script injection in templates.</p>
+        <div class="owasp-badge">OWASP A03 — XSS</div>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🚦</div>
+        <h3>Rate Limiting</h3>
+        <p>Flask-Limiter caps login attempts at 10/minute — blocking brute force and credential stuffing attacks.</p>
+        <div class="owasp-badge">OWASP A04 — Insecure Design</div>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">📋</div>
+        <h3>Secure HTTP Headers</h3>
+        <p>Every response includes X-Frame-Options, CSP, X-Content-Type-Options, and HSTS headers.</p>
+        <div class="owasp-badge">OWASP A05 — Security Misconfiguration</div>
+    </div>
+</div>
+{% endblock %}

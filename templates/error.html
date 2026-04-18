@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} — SecureApp{% endblock %}
+
+{% block extra_css %}
+<style>
+.error-wrap {
+    max-width: 480px;
+    margin: 5rem auto;
+    text-align: center;
+}
+.error-code {
+    font-family: var(--font-mono);
+    font-size: 5rem;
+    font-weight: 700;
+    color: var(--border);
+    line-height: 1;
+    margin-bottom: 1rem;
+}
+.error-code span { color: var(--red); }
+.error-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+}
+.error-msg {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    line-height: 1.6;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="error-wrap">
+    <div class="error-code"><span>{{ code }}</span></div>
+    <h1 class="error-title">
+        {% if code == 404 %}Page Not Found
+        {% elif code == 429 %}Too Many Requests
+        {% elif code == 500 %}Server Error
+        {% else %}Something Went Wrong{% endif %}
+    </h1>
+    <p class="error-msg">{{ message }}</p>
+    <a href="{{ url_for('index') }}" class="btn btn-ghost">
+        <i class="fas fa-arrow-left"></i> Back to Home
+    </a>
+</div>
+{% endblock %}

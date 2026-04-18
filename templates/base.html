@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SecureApp{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0a0d14;
+            --surface: #111520;
+            --surface2: #161c2d;
+            --border: #1e2a42;
+            --accent: #00e5ff;
+            --accent2: #7c3aed;
+            --green: #00ff88;
+            --red: #ff3b5c;
+            --yellow: #ffd93d;
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --font-mono: 'JetBrains Mono', monospace;
+            --font-sans: 'Syne', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            background-image:
+                radial-gradient(ellipse at 20% 0%, rgba(0,229,255,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 100%, rgba(124,58,237,0.05) 0%, transparent 60%);
+        }
+
+        /* NAV */
+        nav {
+            background: rgba(10,13,20,0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-brand::before {
+            content: '🔒';
+            font-size: 1.1rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.25rem;
+            align-items: center;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-family: var(--font-mono);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+            border-color: var(--border);
+            background: var(--surface);
+        }
+
+        .nav-links .btn-accent {
+            color: var(--bg);
+            background: var(--accent);
+            border-color: var(--accent);
+            font-weight: 700;
+        }
+
+        .nav-links .btn-accent:hover {
+            background: transparent;
+            color: var(--accent);
+        }
+
+        /* MAIN */
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2.5rem 2rem;
+        }
+
+        /* FLASH MESSAGES */
+        .flashes {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .flashes li {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            border-left: 3px solid;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .flashes .success { background: rgba(0,255,136,0.08); border-color: var(--green); color: var(--green); }
+        .flashes .danger  { background: rgba(255,59,92,0.08);  border-color: var(--red);   color: var(--red); }
+        .flashes .warning { background: rgba(255,217,61,0.08); border-color: var(--yellow); color: var(--yellow); }
+        .flashes .info    { background: rgba(0,229,255,0.08);  border-color: var(--accent); color: var(--accent); }
+
+        /* CARDS */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+        }
+
+        /* FORMS */
+        .form-group { margin-bottom: 1.25rem; }
+
+        label {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.4rem;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        textarea {
+            width: 100%;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.65rem 0.9rem;
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0,229,255,0.1);
+        }
+
+        .field-error {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--red);
+            margin-top: 0.3rem;
+        }
+
+        /* BUTTONS */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.4rem;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+            border-color: var(--accent);
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-primary:hover { background: transparent; color: var(--accent); }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--muted);
+            border-color: var(--border);
+        }
+
+        .btn-ghost:hover { color: var(--text); border-color: var(--text); }
+
+        .btn-danger {
+            background: rgba(255,59,92,0.1);
+            color: var(--red);
+            border-color: var(--red);
+            padding: 0.4rem 0.8rem;
+            font-size: 0.78rem;
+        }
+
+        .btn-danger:hover { background: var(--red); color: #fff; }
+
+        /* PAGE TITLE */
+        .page-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 0.4rem;
+        }
+
+        .page-subtitle {
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-bottom: 2rem;
+        }
+
+        /* TAG */
+        .tag {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .tag-cyan  { background: rgba(0,229,255,0.12); color: var(--accent); border: 1px solid rgba(0,229,255,0.25); }
+        .tag-green { background: rgba(0,255,136,0.1);  color: var(--green);  border: 1px solid rgba(0,255,136,0.2); }
+        .tag-purple{ background: rgba(124,58,237,0.15);color: #a78bfa;       border: 1px solid rgba(124,58,237,0.3);}
+
+        footer {
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--muted);
+            padding: 2rem;
+            border-top: 1px solid var(--border);
+            margin-top: 4rem;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav>
+        <a class="nav-brand" href="{{ url_for('index') }}">SecureApp</a>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('security_demo') }}"><i class="fas fa-shield-halved"></i> Demo</a></li>
+            {% if session.get('user_id') %}
+                <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                <li><a href="{{ url_for('logout') }}">Logout</a></li>
+            {% else %}
+                <li><a href="{{ url_for('login') }}">Login</a></li>
+                <li><a href="{{ url_for('register') }}" class="btn-accent">Register</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flashes">
+                    {% for category, message in messages %}
+                        <li class="{{ category }}">
+                            {% if category == 'success' %}<i class="fas fa-check-circle"></i>
+                            {% elif category == 'danger' %}<i class="fas fa-circle-exclamation"></i>
+                            {% elif category == 'warning' %}<i class="fas fa-triangle-exclamation"></i>
+                            {% else %}<i class="fas fa-circle-info"></i>{% endif %}
+                            {{ message }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <span style="color: var(--accent)">🔒 SecureApp</span> &nbsp;·&nbsp; OWASP Top 10 Demo &nbsp;·&nbsp; Built for Cybersecurity Internship
+    </footer>
+</body>
+</html>

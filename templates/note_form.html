@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — SecureApp{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-wrap { max-width: 600px; margin: 0 auto; }
+.form-wrap .page-title { font-size: 1.6rem; }
+textarea { min-height: 160px; resize: vertical; }
+.xss-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    background: rgba(124,58,237,0.08);
+    border: 1px solid rgba(124,58,237,0.2);
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: #a78bfa;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+}
+.form-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+.form-actions .btn-primary { flex: 1; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-wrap">
+    <div class="tag tag-purple" style="margin-bottom: 1rem">
+        <i class="fas fa-pen-to-square"></i> {{ title }}
+    </div>
+    <h1 class="page-title">{{ title }}</h1>
+    <p class="page-subtitle">Content is sanitized with Bleach before storage.</p>
+
+    <div class="xss-hint">
+        <i class="fas fa-flask" style="margin-top:0.1rem"></i>
+        <span><strong>XSS Test:</strong> Try entering <code>&lt;script&gt;alert('xss')&lt;/script&gt;</code> — it will be stripped on save. Basic tags like &lt;b&gt;, &lt;i&gt;, &lt;em&gt; are allowed.</span>
+    </div>
+
+    <div class="card">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.title.label }}
+                {{ form.title(placeholder="Note title") }}
+                {% for error in form.title.errors %}
+                    <p class="field-error"><i class="fas fa-circle-exclamation"></i> {{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.content.label }}
+                {{ form.content(placeholder="Write your note here... Try some HTML tags to test XSS protection.") }}
+                {% for error in form.content.errors %}
+                    <p class="field-error"><i class="fas fa-circle-exclamation"></i> {{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-actions">
+                {{ form.submit(class="btn btn-primary") }}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
